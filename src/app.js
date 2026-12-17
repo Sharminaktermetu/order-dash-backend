@@ -5,11 +5,19 @@ import { notFound, errorHandler } from "./middleware/error.js";
 
 const app = express();
 
-// CORS — allow the Next.js frontend (and landing pages) to call the API
-const corsOrigin = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(",").map((s) => s.trim()).filter(Boolean)
-  : "*";
-app.use(cors({ origin: corsOrigin,  }));
+const corsOrigin = [
+  "http://localhost:3000",
+  "http://localhost:5173",
+  "https://yourdomain.com",
+  "https://water.dailyhutbd.com",
+];
+
+app.use(
+  cors({
+    origin: corsOrigin,
+    credentials: true,
+  })
+);
 
 app.use(express.json({ limit: "1mb" }));
 
