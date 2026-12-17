@@ -2,14 +2,14 @@ import express from "express";
 import cors from "cors";
 import routes from "./routes/index.js";
 import { notFound, errorHandler } from "./middleware/error.js";
+import { connectDB } from "./config/db.js";
+import { httpError } from "./utils/httpError.js";
 
 const app = express();
 
 const corsOrigin = [
-  "http://localhost:3000",
-  "http://localhost:5173",
-  "https://yourdomain.com",
   "https://water.dailyhutbd.com",
+  "http://localhost:3000"
 ];
 
 app.use(
@@ -41,6 +41,21 @@ app.get("/", (req, res) => {
       stats: "GET /api/orders/stats",
     },
   });
+});
+
+app.use("/api", (req, res, next) => {
+  if (req.path === "/health") return next();
+
+  const uri = process.env.MONGODB_URI;
+  if (!uri) return next(httpError(503, "Database is not configured (MONGODB_URI is required)"));
+
+  connectDB(uri).then(
+    () => next(),
+    (err) => {
+      console.error("[db] connection failed:", err.message);
+      next(httpError(503, "Database unavailable"));
+    }
+  );
 });
 
 app.use("/api", routes);
